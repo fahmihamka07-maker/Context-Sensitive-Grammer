@@ -1,0 +1,1710 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSG Lab — Context Sensitive Grammar &amp; Linear Bounded Automata</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#C0C1FF',
+            'on-primary': '#1000A9',
+            'primary-container': '#494BD6',
+            'on-primary-container': '#F2EFFF',
+            'secondary': '#A5A6E4',
+            'on-secondary': '#13144A',
+            'secondary-container': '#292A60',
+            'on-secondary-container': '#E1E0FF',
+            'tertiary': '#FFB783',
+            'on-tertiary': '#4F2500',
+            'tertiary-container': '#703700',
+            'on-tertiary-container': '#FFDCC5',
+            'success': '#6EE7B7',
+            'on-success': '#022C22',
+            'success-container': '#064E3B',
+            'on-success-container': '#D1FAE5',
+            'error': '#FFB4AB',
+            'on-error': '#690005',
+            'error-container': '#93000A',
+            'on-error-container': '#FFDAD6',
+            'background': '#13131B',
+            'on-background': '#E4E1ED',
+            'surface': '#13131B',
+            'on-surface': '#E4E1ED',
+            'surface-container-lowest': '#0D0D15',
+            'surface-container-low': '#1B1B23',
+            'surface-container': '#1F1F27',
+            'surface-container-high': '#292932',
+            'surface-container-highest': '#34343D',
+            'surface-variant': '#2F2F3D',
+            'on-surface-variant': '#C7C4D7',
+            'outline': '#908FA0',
+            'outline-variant': '#464554',
+            'inverse-surface': '#E4E1ED',
+            'inverse-on-surface': '#1B1B23',
+            'inverse-primary': '#494BD6',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Space Grotesk"', 'sans-serif'],
+            'headline': ['"Space Grotesk"', 'sans-serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"Space Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+            'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '700' }],
+            'mono-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'surface-enter': '250ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-page-enter {
+      animation: pageEnter 250ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+    @keyframes symbolPop {
+      0% { transform: scale(0.92); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-symbol-pop {
+      animation: symbolPop 250ms cubic-bezier(0.2, 0, 0, 1);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Top Navigation Shell -->
+    <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <button type="button" data-nav-target="material" class="flex items-center gap-gutter-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <div class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_tree</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface leading-tight">CSG Lab</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Teori Bahasa &amp; Automata</span>
+          </div>
+        </button>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-xs">
+          <button type="button" data-nav-target="material" aria-current="page" class="nav-tab px-gutter-md py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Home / Material</span>
+          </button>
+          <button type="button" data-nav-target="example" class="nav-tab px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Step-by-Step Example</span>
+          </button>
+          <button type="button" data-nav-target="simulator" class="nav-tab px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Simulator</span>
+          </button>
+          <button type="button" data-nav-target="quiz" class="nav-tab px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Quiz</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-nav" aria-label="Mobile Navigation" class="hidden md:hidden border-t border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm flex-col gap-gutter-xs">
+        <button type="button" data-nav-target="material" aria-current="page" class="mobile-nav-tab text-left w-full px-gutter-md py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg">Home / Material</button>
+        <button type="button" data-nav-target="example" class="mobile-nav-tab text-left w-full px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg">Step-by-Step Example</button>
+        <button type="button" data-nav-target="simulator" class="mobile-nav-tab text-left w-full px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg">Simulator</button>
+        <button type="button" data-nav-target="quiz" class="mobile-nav-tab text-left w-full px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg">Quiz</button>
+      </nav>
+    </header>
+
+    <!-- Single Long-Page View Container -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl flex flex-col gap-section">
+
+      <!-- ===================================================================== -->
+      <!-- PAGE 1: LEARNING MATERIAL                                             -->
+      <!-- ===================================================================== -->
+      <div id="page-material" class="app-page scroll-mt-24 flex flex-col gap-section animate-page-enter">
+        <section class="flex flex-col gap-gutter-md border-b border-outline-variant pb-gutter-xl">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">
+              <span data-design-text-token="label-md">Chomsky Type 1</span>
+            </span>
+            <span class="font-label text-label-md text-on-surface-variant">Module 1 of 4</span>
+          </div>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Understanding Context Sensitive Grammar
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+            Pelajari bagaimana Context Sensitive Grammar (CSG) memperluas kemampuan bahasa formal melampaui Context-Free Grammar, cara kerja aturan produksi berbasis konteks, dan hubungannya dengan Linear Bounded Automata (LBA).
+          </p>
+        </section>
+
+        <!-- Section A -->
+        <section class="flex flex-col gap-gutter-lg" aria-labelledby="section-a-title">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="section-a-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              A. What is Context Sensitive Grammar?
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-prose">
+              Pengertian dasar, karakteristik, dan definisi formal tata bahasa tipe 1 pada Hierarki Chomsky.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-full">
+              <header class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">menu_book</span>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Pengertian &amp; Konsep Dasar</h3>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                Context Sensitive Grammar (CSG) adalah tata bahasa formal pada tingkat <strong class="text-on-surface">Type 1</strong> dalam Hierarki Chomsky. Berbeda dengan Context-Free Grammar (CFG) yang mengganti satu simbol non-terminal tanpa melihat tetangganya, CSG memungkinkan penggantian simbol non-terminal bergantung pada <strong class="text-on-surface">konteks simbol di sebelah kiri dan kanannya</strong>.
+              </p>
+              <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Bentuk Umum Aturan Produksi</span>
+                <code data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">αAβ → αγβ</code>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">dengan syarat A ∈ V, α, β ∈ (V ∪ Σ)*, dan γ ∈ (V ∪ Σ)+ (tidak kosong).</span>
+              </div>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-full">
+              <header class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">tune</span>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Karakteristik &amp; Fungsi CSG</h3>
+              </header>
+              <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-on-surface-variant">
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-primary text-title-md mt-0.5" aria-hidden="true">check_circle</span>
+                  <span><strong class="text-on-surface">Non-Contracting:</strong> Panjang string hasil produksi selalu lebih besar atau sama dengan panjang string sebelumnya (<code class="font-mono text-mono-sm text-primary">|α| ≤ |β|</code>).</span>
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-primary text-title-md mt-0.5" aria-hidden="true">check_circle</span>
+                  <span><strong class="text-on-surface">Ekspresivitas Tinggi:</strong> Mampu mendeskripsikan bahasa yang membutuhkan pencocokan tiga bagian atau lebih, seperti <code class="font-mono text-mono-sm text-primary">L = {aⁿbⁿcⁿ | n ≥ 1}</code>.</span>
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-primary text-title-md mt-0.5" aria-hidden="true">check_circle</span>
+                  <span><strong class="text-on-surface">Aplikasi Nyata:</strong> Digunakan dalam analisis bahasa alami (natural language syntax) dan verifikasi aturan semantik bahasa pemrograman (seperti deklarasi variabel sebelum penggunaan).</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-full">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Bentuk Formal: G = (V, Σ, P, S)</h3>
+                <span class="font-mono text-mono-sm text-primary bg-surface-container-high px-gutter-sm py-gutter-xs rounded-sm">4-Tuple</span>
+              </header>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm">
+                  <span class="font-mono text-mono-md text-primary font-bold">V</span>
+                  <p class="font-body text-body-md text-on-surface-variant">Himpunan berhingga simbol non-terminal (variabel).</p>
+                </div>
+                <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm">
+                  <span class="font-mono text-mono-md text-primary font-bold">Σ</span>
+                  <p class="font-body text-body-md text-on-surface-variant">Himpunan berhingga simbol terminal (alfabet output).</p>
+                </div>
+                <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm">
+                  <span class="font-mono text-mono-md text-primary font-bold">P</span>
+                  <p class="font-body text-body-md text-on-surface-variant">Himpunan aturan produksi berbentuk α → β dengan |α| ≤ |β|.</p>
+                </div>
+                <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm">
+                  <span class="font-mono text-mono-md text-primary font-bold">S</span>
+                  <p class="font-body text-body-md text-on-surface-variant">Simbol awal (start symbol), di mana S ∈ V.</p>
+                </div>
+              </div>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-full">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Contoh Sederhana CSG</h3>
+                <span class="font-mono text-mono-sm text-success bg-success-container px-gutter-sm py-gutter-xs rounded-sm">L = {aⁿbⁿcⁿ | n ≥ 1}</span>
+              </header>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Berikut adalah contoh grammar dengan <code class="font-mono text-mono-sm text-on-surface">V = {S, B, C}</code> dan <code class="font-mono text-mono-sm text-on-surface">Σ = {a, b, c}</code>:
+              </p>
+              <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md font-mono text-mono-sm text-on-surface grid grid-cols-2 gap-gutter-sm">
+                <div><span class="text-primary">S</span> → aSBC | aBC</div>
+                <div><span class="text-primary">CB</span> → BC</div>
+                <div><span class="text-primary">aB</span> → ab</div>
+                <div><span class="text-primary">bB</span> → bb</div>
+                <div><span class="text-primary">bC</span> → bc</div>
+                <div><span class="text-primary">cC</span> → cc</div>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Perhatikan aturan <code class="font-mono text-mono-sm text-primary">CB → BC</code> dan <code class="font-mono text-mono-sm text-primary">aB → ab</code>: kedua sisi kiri memiliki 2 simbol sehingga proses substitusi bergantung pada konteks di sekitarnya.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section B -->
+        <section class="flex flex-col gap-gutter-lg" aria-labelledby="section-b-title">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="section-b-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              B. Comparison of Grammar Types
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-prose">
+              Perbandingan Regular Grammar (Type 3), Context-Free Grammar (Type 2), dan Context Sensitive Grammar (Type 1) dalam Hierarki Chomsky.
+            </p>
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-surface-container border border-outline-variant rounded-lg">
+            <table class="w-full text-left border-collapse min-w-[760px]">
+              <thead class="bg-surface-container-high border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="min-w-[220px] px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Jenis Grammar</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Bentuk Production Rule</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Karakteristik</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Kemampuan Bahasa</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Automata Pengenal</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-md align-top">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block whitespace-nowrap">Regular Grammar</span>
+                    <span class="font-label text-label-sm text-on-surface-variant">Type 3</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md align-top font-mono text-mono-sm text-primary">A → aB atau A → a</td>
+                  <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-on-surface-variant">Hanya satu non-terminal di kiri; kanan maksimal satu terminal dan satu non-terminal. Tanpa memori.</td>
+                  <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-on-surface-variant">Pola linear sederhana seperti <code class="font-mono text-mono-sm text-on-surface">a*b*</code>, token leksikal.</td>
+                  <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-on-surface">Finite Automata (DFA / NFA)</td>
+                </tr>
+                <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-md align-top">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block whitespace-nowrap">Context-Free Grammar</span>
+                    <span class="font-label text-label-sm text-on-surface-variant">Type 2</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md align-top font-mono text-mono-sm text-primary">A → γ</td>
+                  <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-on-surface-variant">Satu non-terminal di sisi kiri diganti bebas tanpa memperhatikan konteks simbol di sekitarnya.</td>
+                  <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-on-surface-variant">Struktur bersarang seperti <code class="font-mono text-mono-sm text-on-surface">aⁿbⁿ</code>, ekspresi aritmatika.</td>
+                  <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-on-surface">Pushdown Automata (PDA)</td>
+                </tr>
+                <tr class="bg-secondary-container/30 hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-md align-top">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-primary block whitespace-nowrap">Context Sensitive Grammar</span>
+                    <span class="font-label text-label-sm text-primary">Type 1 (Fokus)</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md align-top font-mono text-mono-sm text-primary">αAβ → αγβ (|α| ≤ |β|)</td>
+                  <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-on-surface">Substitusi bergantung pada konteks kiri (α) dan kanan (β), serta bersifat non-contracting.</td>
+                  <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-on-surface">Pencocokan multi-simbol seperti <code class="font-mono text-mono-sm text-primary">aⁿbⁿcⁿ</code> dan <code class="font-mono text-mono-sm text-primary">ww</code>.</td>
+                  <td class="px-gutter-md py-gutter-md align-top font-body text-body-md text-primary font-semibold">Linear Bounded Automata (LBA)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section C -->
+        <section class="flex flex-col gap-gutter-lg" aria-labelledby="section-c-title">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="section-c-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              C. How Production Rules Work
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-prose">
+              Bagaimana simbol terminal, non-terminal, konteks, dan sifat non-contracting bekerja mengubah string langkah demi langkah.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <article class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">1. Terminal &amp; Non-Terminal</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                <strong class="text-on-surface">Non-terminal</strong> (huruf kapital seperti <code class="font-mono text-mono-sm text-primary">S, B, C</code>) adalah variabel sementara yang masih bisa diturunkan. <strong class="text-on-surface">Terminal</strong> (huruf kecil <code class="font-mono text-mono-sm text-success">a, b, c</code>) adalah hasil akhir yang tidak dapat diubah lagi.
+              </p>
+            </article>
+
+            <article class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">2. Pengaruh Konteks</h3>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Pada aturan <code class="font-mono text-mono-sm text-primary">aB → ab</code>, non-terminal <code class="font-mono text-mono-sm text-primary">B</code> hanya boleh berubah menjadi <code class="font-mono text-mono-sm text-success">b</code> jika tepat di sebelah kirinya terdapat terminal <code class="font-mono text-mono-sm text-success">a</code>. Jika tidak, aturan tidak berlaku.
+              </p>
+            </article>
+
+            <article class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">3. Sifat Non-Contracting</h3>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Setiap aturan memenuhi <code class="font-mono text-mono-sm text-primary">|α| ≤ |β|</code>. Artinya, jumlah simbol pada string tidak pernah berkurang selama derivasi berlangsung (kecuali aturan khusus <code class="font-mono text-mono-sm text-on-surface">S → ε</code> jika S tidak muncul di kanan).
+              </p>
+            </article>
+          </div>
+
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Visualisasi Perubahan String (Derivasi &#34;abc&#34;)</h3>
+              <span class="font-label text-label-md text-on-surface-variant">Panjang string selalu ≥ sebelumnya</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+              <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Tahap 1 • Awal</span>
+                <div class="font-mono text-mono-lg text-primary">S</div>
+                <span class="font-body text-body-md text-on-surface-variant">Panjang = 1</span>
+              </div>
+
+              <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-primary">S → aBC</span>
+                <div class="font-mono text-mono-lg text-on-surface"><span class="bg-primary-container text-on-primary-container px-1 rounded-sm">aBC</span></div>
+                <span class="font-body text-body-md text-on-surface-variant">Panjang = 3 (membesar)</span>
+              </div>
+
+              <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-primary">aB → ab</span>
+                <div class="font-mono text-mono-lg text-on-surface">a<span class="bg-primary-container text-on-primary-container px-1 rounded-sm">b</span>C</div>
+                <span class="font-body text-body-md text-on-surface-variant">Konteks &#39;a&#39; ubah B → b</span>
+              </div>
+
+              <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-success">bC → bc</span>
+                <div class="font-mono text-mono-lg text-on-surface">ab<span class="bg-success-container text-on-success-container px-1 rounded-sm">c</span></div>
+                <span class="font-body text-body-md text-success">Terminal akhir: abc</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Section D -->
+        <section class="flex flex-col gap-gutter-lg" aria-labelledby="section-d-title">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="section-d-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              D. Introduction to Linear Bounded Automata (LBA)
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-prose">
+              Model komputasi abstrak yang mengenali tepat kelas bahasa Context Sensitive Grammar.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-gutter-lg">
+            <div class="lg:col-span-3 flex flex-col gap-gutter-md">
+              <article class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Konsep &amp; Hubungan dengan CSG</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                  <strong class="text-on-surface">Linear Bounded Automata (LBA)</strong> adalah Mesin Turing non-deterministik dengan satu keterbatasan penting: pita (tape) yang digunakan tidak tak hingga, melainkan <strong class="text-on-surface">dibatasi secara linear terhadap panjang input n</strong>.
+                </p>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Secara matematis, sebuah bahasa dapat dihasilkan oleh <strong class="text-primary">Context Sensitive Grammar</strong> jika dan hanya jika bahasa tersebut dapat dikenali oleh sebuah <strong class="text-primary">Linear Bounded Automata</strong>. Batas pita linear ini mencerminkan sifat non-contracting CSG di mana panjang derivasi tidak melebihi panjang string target.
+                </p>
+                <div class="border-t border-outline-variant pt-gutter-md grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div>
+                    <span class="font-label text-label-md text-primary block mb-gutter-xs">Vs. Finite Automata (FA)</span>
+                    <p class="font-body text-body-md text-on-surface-variant">FA hanya membaca satu arah tanpa menulis ke memori. LBA dapat membaca, menulis ulang, dan bergerak dua arah (kiri/kanan).</p>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-md text-primary block mb-gutter-xs">Vs. Pushdown Automata (PDA)</span>
+                    <p class="font-body text-body-md text-on-surface-variant">PDA hanya mengakses puncak stack (LIFO). LBA memiliki akses acak di seluruh sel pita antara batas kiri dan kanan.</p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="lg:col-span-2 bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-primary">Ilustrasi Cara Kerja LBA</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Pita Terbatas Linear (O(n))</h3>
+                <p class="font-body text-body-md text-on-surface-variant">
+                  Head bergerak membaca &amp; menulis simbol hanya di antara penanda batas kiri <code class="font-mono text-tertiary">#</code> dan kanan <code class="font-mono text-tertiary">$</code>.
+                </p>
+              </div>
+
+              <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col items-center gap-gutter-md">
+                <div id="lba-tape" class="flex items-center gap-1 overflow-x-auto max-w-full py-1">
+                  <div class="w-8 h-10 rounded-sm bg-tertiary-container text-on-tertiary-container font-mono text-mono-md flex items-center justify-center border border-outline-variant" title="Left Endmarker">#</div>
+                  <div class="lba-cell w-9 h-10 rounded-sm bg-surface-container-high text-on-surface font-mono text-mono-md flex items-center justify-center border border-outline-variant" data-idx="0">a</div>
+                  <div class="lba-cell w-9 h-10 rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-md flex items-center justify-center border-2 border-primary" data-idx="1">a</div>
+                  <div class="lba-cell w-9 h-10 rounded-sm bg-surface-container-high text-on-surface font-mono text-mono-md flex items-center justify-center border border-outline-variant" data-idx="2">b</div>
+                  <div class="lba-cell w-9 h-10 rounded-sm bg-surface-container-high text-on-surface font-mono text-mono-md flex items-center justify-center border border-outline-variant" data-idx="3">b</div>
+                  <div class="lba-cell w-9 h-10 rounded-sm bg-surface-container-high text-on-surface font-mono text-mono-md flex items-center justify-center border border-outline-variant" data-idx="4">c</div>
+                  <div class="lba-cell w-9 h-10 rounded-sm bg-surface-container-high text-on-surface font-mono text-mono-md flex items-center justify-center border border-outline-variant" data-idx="5">c</div>
+                  <div class="w-8 h-10 rounded-sm bg-tertiary-container text-on-tertiary-container font-mono text-mono-md flex items-center justify-center border border-outline-variant" title="Right Endmarker">$</div>
+                </div>
+
+                <div class="flex flex-col items-center gap-gutter-xs text-center">
+                  <div class="inline-flex items-center gap-1 text-primary font-label text-label-md">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+                    <span id="lba-head-label">Read/Write Head (Posisi 2)</span>
+                  </div>
+                  <div class="px-gutter-md py-gutter-xs rounded-md bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface">
+                    Finite Control: <span id="lba-state-text" class="text-primary">q1 (Tandai &#39;a&#39;, cari &#39;b&#39;)</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-gutter-sm">
+                  <button id="lba-prev-btn" type="button" class="px-gutter-md py-gutter-xs rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-md hover:bg-surface-container-highest transition-colors duration-state-change">← Geser Kiri</button>
+                  <button id="lba-next-btn" type="button" class="px-gutter-md py-gutter-xs rounded-md bg-primary text-on-primary font-label text-label-md hover:opacity-90 transition-colors duration-state-change">Geser Kanan →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section E -->
+        <section class="flex flex-col gap-gutter-lg" aria-labelledby="section-e-title">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="section-e-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              E. Watch and Understand
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-prose">
+              Tonton video animasi edukasi tentang Context Sensitive Grammar, Hierarki Chomsky, dan Linear Bounded Automata. Anda juga dapat mengganti video dengan memuat URL video YouTube yang valid di bawah ini.
+            </p>
+          </div>
+
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <div id="video-wrapper" class="w-full aspect-video rounded-md bg-black border border-outline-variant overflow-hidden flex flex-col items-center justify-center text-center">
+              <!-- Video lokal: file .mp4 harus berada di folder yang sama dengan file HTML ini -->
+              <video id="local-video" class="w-full h-full" controls preload="metadata" playsinline title="Video Animasi CSG &amp; Linear Bounded Automata">
+                <source src="Context_Sensitive_Grammar_Voice_Over.mp4" type="video/mp4">
+                Browser Anda tidak mendukung pemutaran video.
+              </video>
+              <iframe id="youtube-iframe" class="hidden w-full h-full" title="Context Sensitive Grammar and Linear Bounded Automata Educational Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+
+            <form id="video-url-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
+              <label for="youtube-url-input" class="sr-only">URL Video YouTube</label>
+              <input id="youtube-url-input" type="url" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+              <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">smart_display</span>
+                <span>Muat Video</span>
+              </button>
+            </form>
+            <p id="video-feedback" class="hidden font-body text-body-md text-error"></p>
+          </article>
+        </section>
+
+        <section class="flex justify-end pt-gutter-md border-t border-outline-variant">
+          <button type="button" data-nav-target="example" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+            <span>Lanjut ke Step-by-Step Example</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- PAGE 2: STEP-BY-STEP EXAMPLE                                          -->
+      <!-- ===================================================================== -->
+      <div id="page-example" class="app-page scroll-mt-24 pt-section border-t border-outline-variant flex flex-col gap-gutter-xl">
+        <section class="flex flex-col gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">
+              <span data-design-text-token="label-md">Derivasi Bertahap</span>
+            </span>
+            <span class="font-label text-label-md text-on-surface-variant">Module 2 of 4</span>
+          </div>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Learn Through Examples
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+            Pelajari bagaimana grammar menghasilkan string <code class="font-mono text-primary">aabbcc</code> untuk bahasa <code class="font-mono text-primary">L = {aⁿbⁿcⁿ | n ≥ 1}</code>, di mana jumlah simbol <strong>a</strong>, <strong>b</strong>, dan <strong>c</strong> selalu sama serta berurutan dari <strong>a</strong>, diikuti <strong>b</strong>, lalu <strong>c</strong>.
+          </p>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <div class="md:col-span-2 bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Aturan Produksi Grammar L = {aⁿbⁿcⁿ | n ≥ 1}</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm font-mono text-mono-sm">
+              <div class="bg-surface-container-low border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs text-on-surface"><span class="text-primary">S</span> → aSBC | aBC</div>
+              <div class="bg-surface-container-low border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs text-on-surface"><span class="text-primary">CB</span> → BC</div>
+              <div class="bg-surface-container-low border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs text-on-surface"><span class="text-primary">aB</span> → ab</div>
+              <div class="bg-surface-container-low border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs text-on-surface"><span class="text-primary">bB</span> → bb</div>
+              <div class="bg-surface-container-low border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs text-on-surface"><span class="text-primary">bC</span> → bc</div>
+              <div class="bg-surface-container-low border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs text-on-surface"><span class="text-primary">cC</span> → cc</div>
+            </div>
+          </div>
+
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-center gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface-variant">Target String (n = 2)</span>
+            <div class="font-mono text-mono-lg text-success">aabbcc</div>
+            <span class="font-body text-body-md text-on-surface-variant">2 × &#39;a&#39;, 2 × &#39;b&#39;, 2 × &#39;c&#39;</span>
+          </div>
+        </section>
+
+        <section class="flex flex-col gap-gutter-sm" aria-label="Derivation Progress">
+          <div class="flex items-center justify-between">
+            <span id="step-counter-label" class="font-label text-label-lg text-on-surface">Step 1 of 7</span>
+            <span id="step-percent-label" class="font-mono text-mono-sm text-primary tabular-nums">14%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+            <div id="step-progress-bar" class="h-full bg-primary transition-all duration-surface-enter" style="width: 14.28%;"></div>
+          </div>
+          <div id="step-dots" class="flex flex-wrap items-center gap-gutter-xs pt-gutter-xs"></div>
+        </section>
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span id="step-badge" class="font-label text-label-md text-primary uppercase tracking-wider">Tahap 1</span>
+              <h2 id="step-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Mulai dari simbol awal S</h2>
+            </div>
+            <div class="flex items-center gap-gutter-sm bg-surface-container-low border border-outline-variant rounded-md px-gutter-md py-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-variant">Rule:</span>
+              <code id="step-rule" class="font-mono text-mono-md text-primary font-bold">Start Symbol</code>
+            </div>
+          </header>
+
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col items-center justify-center gap-gutter-md min-h-[140px]">
+            <span class="font-label text-label-md text-on-surface-variant">String Hasil Tahap Ini</span>
+            <div id="step-string-display" class="flex flex-wrap items-center justify-center gap-gutter-xs font-mono text-mono-lg"></div>
+            <div id="step-transition-hint" class="font-mono text-mono-sm text-on-surface-variant"></div>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg mt-0.5" aria-hidden="true">lightbulb</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Mengapa aturan ini digunakan?</span>
+              <p id="step-explanation" class="font-body text-body-md text-on-surface-variant text-pretty"></p>
+            </div>
+          </div>
+
+          <footer class="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-md">
+            <button id="prev-step-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-highest disabled:bg-surface-container-low disabled:text-on-surface-variant disabled:cursor-not-allowed transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+              <span>Previous</span>
+            </button>
+
+            <button id="next-step-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:bg-surface-container-low disabled:text-on-surface-variant disabled:border disabled:border-outline-variant disabled:cursor-not-allowed transition-colors duration-state-change">
+              <span>Next</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </button>
+          </footer>
+        </article>
+
+        <section class="flex justify-between pt-gutter-sm">
+          <button type="button" data-nav-target="material" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-highest transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span>Kembali ke Material</span>
+          </button>
+          <button type="button" data-nav-target="simulator" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+            <span>Coba di CSG Interactive Simulator</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- PAGE 3: INTERACTIVE SIMULATOR                                         -->
+      <!-- ===================================================================== -->
+      <div id="page-simulator" class="app-page scroll-mt-24 pt-section border-t border-outline-variant flex flex-col gap-gutter-xl">
+        <section class="flex flex-col gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">
+              <span data-design-text-token="label-md">Interactive Sandbox</span>
+            </span>
+            <span class="font-label text-label-md text-on-surface-variant">Module 3 of 4</span>
+          </div>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            CSG Interactive Simulator
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+            Uji proses derivasi Context Sensitive Grammar secara langsung. Pilih aturan produksi yang valid berdasarkan konteks simbol pada string saat ini, atau jalankan otomatis dengan Auto Run.
+          </p>
+        </section>
+
+        <!-- A. Input Section -->
+        <section class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md" aria-labelledby="input-section-title">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 id="input-section-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">A. Input &amp; Grammar Preset</h2>
+            <span class="font-mono text-mono-sm text-primary bg-surface-container-high px-gutter-sm py-gutter-xs rounded-sm">L = {aⁿbⁿcⁿ | n ≥ 1}</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-end">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="initial-string-input" class="font-label text-label-md text-on-surface-variant">Simbol / String Awal</label>
+              <input id="initial-string-input" type="text" value="S" maxlength="24" placeholder="Contoh: S atau aSBC" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="preset-select" class="font-label text-label-md text-on-surface-variant">Contoh Grammar</label>
+              <select id="preset-select" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                <option value="anbncn">L = {aⁿbⁿcⁿ | n ≥ 1} (Default)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <button id="set-start-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-highest transition-colors duration-state-change">
+                <span>Mulai dari String Ini</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- B. Production Rules & C. Derivation Process -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <section class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md" aria-labelledby="rules-panel-title">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 id="rules-panel-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">B. Production Rules</h2>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Pilih aturan yang polanya cocok dengan string saat ini. Aturan yang tidak cocok dinonaktifkan otomatis.
+              </p>
+            </div>
+            <div id="rules-list" class="flex flex-col gap-gutter-sm"></div>
+          </section>
+
+          <section class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md" aria-labelledby="derivation-title">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h2 id="derivation-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">C. Derivation Process</h2>
+              <span id="sim-step-badge" class="font-label text-label-md text-on-surface-variant">Langkah: 0</span>
+            </div>
+
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col items-center justify-center gap-gutter-md min-h-[150px]">
+              <span class="font-label text-label-md text-on-surface-variant">String Saat Ini</span>
+              <div id="sim-current-string" class="flex flex-wrap items-center justify-center gap-gutter-xs font-mono text-mono-lg"></div>
+              <div id="sim-selected-rule-preview" class="font-mono text-mono-sm text-primary">
+                Pilih aturan di panel kiri untuk diterapkan
+              </div>
+            </div>
+
+            <div id="sim-explanation-box" class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-title-lg mt-0.5" aria-hidden="true">info</span>
+              <p id="sim-explanation-text" class="font-body text-body-md text-on-surface-variant">
+                Simulasi dimulai dari simbol awal S. Pilih aturan S → aSBC atau S → aBC untuk mulai menurunkan string.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+              <button id="apply-rule-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" disabled class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:bg-surface-container-low disabled:text-on-surface-variant disabled:border disabled:border-outline-variant disabled:cursor-not-allowed transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+                <span>Apply Rule</span>
+              </button>
+
+              <button id="auto-run-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:opacity-90 disabled:opacity-40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+                <span>Auto Run</span>
+              </button>
+
+              <button id="reset-sim-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-highest transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">restart_alt</span>
+                <span>Reset</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- D. Result Section -->
+        <section class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md" aria-labelledby="result-section-title">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 id="result-section-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">D. Result &amp; Derivation History</h2>
+            <span id="sim-language-status" role="status" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">
+              Dalam Proses (Masih terdapat non-terminal)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface-variant">String Awal</span>
+              <code id="res-initial-string" class="font-mono text-mono-md text-on-surface">S</code>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface-variant">String Akhir Saat Ini</span>
+              <code id="res-final-string" class="font-mono text-mono-md text-primary font-bold">S</code>
+            </div>
+          </div>
+
+          <div class="w-full overflow-x-auto bg-surface-container-lowest border border-outline-variant rounded-md">
+            <table class="w-full text-left border-collapse min-w-[540px]">
+              <thead class="bg-surface-container-high border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Tahap</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Rule Digunakan</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Hasil String</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Penjelasan</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="divide-y divide-outline-variant"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="flex justify-between pt-gutter-sm">
+          <button type="button" data-nav-target="example" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-highest transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span>Kembali ke Example</span>
+          </button>
+          <button type="button" data-nav-target="quiz" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+            <span>Uji Pemahaman di Quiz</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- PAGE 4: QUIZ                                                          -->
+      <!-- ===================================================================== -->
+      <div id="page-quiz" class="app-page scroll-mt-24 pt-section border-t border-outline-variant flex flex-col gap-gutter-xl">
+        <section class="flex flex-col gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">
+              <span data-design-text-token="label-md">Evaluasi Pemahaman</span>
+            </span>
+            <span class="font-label text-label-md text-on-surface-variant">Module 4 of 4</span>
+          </div>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Test Your Understanding
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+            12 soal pilihan ganda dengan tingkat kesulitan Easy, Medium, dan Hard untuk menguji pemahaman Anda tentang Context Sensitive Grammar, Linear Bounded Automata, dan derivasi L = {aⁿbⁿcⁿ | n ≥ 1}.
+          </p>
+        </section>
+
+        <!-- Quiz Active View -->
+        <section id="quiz-active-view" class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span id="quiz-progress-text" class="font-label text-label-lg text-on-surface">Question 1 of 12</span>
+              <span id="quiz-answered-text" class="font-mono text-mono-sm text-primary tabular-nums">0 / 12 Dijawab</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+              <div id="quiz-progress-bar" class="h-full bg-primary transition-all duration-surface-enter" style="width: 8.33%;"></div>
+            </div>
+          </div>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+              <span id="quiz-category" class="font-label text-label-md text-on-surface-variant">Kategori</span>
+              <span id="quiz-difficulty" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">Easy</span>
+            </header>
+
+            <h2 id="quiz-question-text" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-pretty"></h2>
+
+            <div id="quiz-options" class="flex flex-col gap-gutter-sm"></div>
+
+            <footer class="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-md">
+              <button id="quiz-prev-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-highest disabled:bg-surface-container-low disabled:text-on-surface-variant disabled:cursor-not-allowed transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+                <span>Previous</span>
+              </button>
+
+              <button id="quiz-next-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+                <span id="quiz-next-label">Next</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </footer>
+          </article>
+        </section>
+
+        <!-- Quiz Result View -->
+        <section id="quiz-result-view" class="hidden flex-col gap-gutter-xl">
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-primary uppercase tracking-wider">Hasil Evaluasi</span>
+                <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Ringkasan Skor Anda</h2>
+              </div>
+              <button id="retake-quiz-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+                <span>Retake Quiz</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-gutter-md">
+              <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Total Skor</span>
+                <span id="res-score" class="font-display text-headline-lg text-primary tabular-nums">0 / 12</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Persentase Nilai</span>
+                <span id="res-percent" class="font-display text-headline-lg text-on-surface tabular-nums">0%</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Jawaban Benar</span>
+                <span id="res-correct" class="font-display text-headline-lg text-success tabular-nums">0</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Jawaban Salah</span>
+                <span id="res-wrong" class="font-display text-headline-lg text-error tabular-nums">0</span>
+              </div>
+            </div>
+          </article>
+
+          <div class="flex flex-col gap-gutter-md">
+            <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Pembahasan Setiap Soal</h3>
+            <div id="quiz-review-list" class="flex flex-col gap-gutter-md"></div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline-variant bg-surface-container-low py-gutter-lg">
+      <div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col sm:flex-row items-center justify-between gap-gutter-md text-on-surface-variant font-body text-body-md">
+        <span>CSG Lab • Teori Bahasa dan Automata</span>
+        <span>Context Sensitive Grammar &amp; Linear Bounded Automata</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SINGLE-PAGE NAVIGATION & ROUTING
+    // =========================================================================
+    const PAGES = ['material', 'example', 'simulator', 'quiz'];
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileNav = document.getElementById('mobile-nav');
+
+    if (mobileBtn && mobileNav) {
+      mobileBtn.addEventListener('click', () => {
+        const isHidden = mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', !isHidden);
+        mobileNav.classList.toggle('flex', isHidden);
+        mobileBtn.setAttribute('aria-expanded', String(isHidden));
+      });
+    }
+
+    function setActiveNav(targetPage) {
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        const isTarget = tab.getAttribute('data-nav-target') === targetPage;
+        if (isTarget) {
+          tab.className = 'nav-tab px-gutter-md py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change';
+          tab.setAttribute('aria-current', 'page');
+        } else {
+          tab.className = 'nav-tab px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change';
+          tab.removeAttribute('aria-current');
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-tab').forEach(tab => {
+        const isTarget = tab.getAttribute('data-nav-target') === targetPage;
+        if (isTarget) {
+          tab.className = 'mobile-nav-tab text-left w-full px-gutter-md py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg';
+          tab.setAttribute('aria-current', 'page');
+        } else {
+          tab.className = 'mobile-nav-tab text-left w-full px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg';
+          tab.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function switchPage(targetPage, updateHash = true) {
+      if (!PAGES.includes(targetPage)) targetPage = 'material';
+      const targetEl = document.getElementById(`page-${targetPage}`);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      setActiveNav(targetPage);
+
+      if (mobileNav && mobileBtn) {
+        mobileNav.classList.add('hidden');
+        mobileNav.classList.remove('flex');
+        mobileBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      if (updateHash && window.location.hash !== `#${targetPage}`) {
+        try {
+          history.pushState({ page: targetPage }, '', `#${targetPage}`);
+        } catch (e) {
+          window.location.hash = targetPage;
+        }
+      }
+    }
+
+    document.querySelectorAll('[data-nav-target]').forEach(el => {
+      el.addEventListener('click', () => {
+        const target = el.getAttribute('data-nav-target');
+        switchPage(target);
+      });
+    });
+
+    window.addEventListener('hashchange', () => {
+      const hashPage = window.location.hash.replace('#', '');
+      if (PAGES.includes(hashPage)) {
+        switchPage(hashPage, false);
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const pageId = entry.target.id.replace('page-', '');
+            if (PAGES.includes(pageId)) setActiveNav(pageId);
+          }
+        });
+      }, { rootMargin: '-25% 0px -60% 0px' });
+
+      PAGES.forEach(p => {
+        const el = document.getElementById(`page-${p}`);
+        if (el) sectionObserver.observe(el);
+      });
+    }
+
+    // =========================================================================
+    // 2. PAGE 1 — LBA TAPE INTERACTIVE DEMO & YOUTUBE EMBED
+    // =========================================================================
+    const lbaCells = document.querySelectorAll('.lba-cell');
+    const lbaHeadLabel = document.getElementById('lba-head-label');
+    const lbaStateText = document.getElementById('lba-state-text');
+    const lbaPrevBtn = document.getElementById('lba-prev-btn');
+    const lbaNextBtn = document.getElementById('lba-next-btn');
+    let headPos = 1;
+    const lbaStates = [
+      "q0 (Scan 'a' pertama)",
+      "q1 (Tandai 'a', cari 'b')",
+      "q2 (Scan 'b' pertama)",
+      "q3 (Tandai 'b', cari 'c')",
+      "q4 (Scan 'c' pertama)",
+      "q5 (Verifikasi batas '$')"
+    ];
+
+    function updateLbaTape() {
+      lbaCells.forEach((cell, idx) => {
+        if (idx === headPos) {
+          cell.className = 'lba-cell w-9 h-10 rounded-sm bg-primary-container text-on-primary-container font-mono text-mono-md flex items-center justify-center border-2 border-primary';
+        } else {
+          cell.className = 'lba-cell w-9 h-10 rounded-sm bg-surface-container-high text-on-surface font-mono text-mono-md flex items-center justify-center border border-outline-variant';
+        }
+      });
+      lbaHeadLabel.textContent = `Read/Write Head (Posisi ${headPos + 1})`;
+      lbaStateText.textContent = lbaStates[headPos] || 'q_accept';
+    }
+
+    if (lbaPrevBtn && lbaNextBtn) {
+      lbaPrevBtn.addEventListener('click', () => {
+        if (headPos > 0) { headPos--; updateLbaTape(); }
+      });
+      lbaNextBtn.addEventListener('click', () => {
+        if (headPos < lbaCells.length - 1) { headPos++; updateLbaTape(); }
+      });
+    }
+
+    const videoForm = document.getElementById('video-url-form');
+    const urlInput = document.getElementById('youtube-url-input');
+    const iframe = document.getElementById('youtube-iframe');
+    const placeholder = document.getElementById('local-video');
+    const feedback = document.getElementById('video-feedback');
+
+    function extractYouTubeId(url) {
+      try {
+        const parsed = new URL(url);
+        if (parsed.hostname.includes('youtu.be')) return parsed.pathname.slice(1);
+        if (parsed.hostname.includes('youtube.com')) {
+          if (parsed.pathname.startsWith('/embed/')) return parsed.pathname.split('/embed/')[1].split('/')[0];
+          return parsed.searchParams.get('v');
+        }
+      } catch (e) { return null; }
+      return null;
+    }
+
+    if (videoForm) {
+      videoForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const videoId = extractYouTubeId(urlInput.value.trim());
+        if (!videoId) {
+          feedback.textContent = 'URL YouTube tidak valid. Gunakan format https://www.youtube.com/watch?v=... atau https://youtu.be/...';
+          feedback.classList.remove('hidden');
+          return;
+        }
+        feedback.classList.add('hidden');
+        iframe.src = `https://www.youtube.com/embed/${videoId}`;
+        placeholder.pause();
+        placeholder.classList.add('hidden');
+        iframe.classList.remove('hidden');
+      });
+    }
+
+    // =========================================================================
+    // 3. PAGE 2 — STEP-BY-STEP EXAMPLE
+    // =========================================================================
+    const exampleSteps = [
+      {
+        step: 1,
+        title: "Mulai dari simbol awal S",
+        rule: "Inisialisasi: S",
+        tokens: [{ char: "S", changed: true }],
+        transition: "Simbol awal S siap diturunkan",
+        explanation: "Setiap proses derivasi pada tata bahasa formal selalu dimulai dari Start Symbol (S). Karena target kita adalah 'aabbcc' (n = 2), kita perlu membangkitkan dua pasang simbol a, B, dan C."
+      },
+      {
+        step: 2,
+        title: "Terapkan aturan rekursif S → aSBC",
+        rule: "S → aSBC",
+        tokens: [
+          { char: "a", changed: true },
+          { char: "S", changed: true },
+          { char: "B", changed: true },
+          { char: "C", changed: true }
+        ],
+        transition: "S ⇒ aSBC",
+        explanation: "Aturan S → aSBC dipilih untuk menambah satu terminal 'a' sekaligus menyimpan non-terminal S untuk iterasi berikutnya, serta pasangan B dan C agar jumlah a, b, dan c tetap seimbang."
+      },
+      {
+        step: 3,
+        title: "Terapkan aturan terminasi S → aBC",
+        rule: "S → aBC",
+        tokens: [
+          { char: "a", changed: false },
+          { char: "a", changed: true },
+          { char: "B", changed: true },
+          { char: "C", changed: true },
+          { char: "B", changed: false },
+          { char: "C", changed: false }
+        ],
+        transition: "a[S]BC ⇒ a[aBC]BC = aaBCBC",
+        explanation: "Karena kita sudah membutuhkan n = 2 simbol 'a', kita menghentikan rekursi S dengan menerapkan S → aBC. Sekarang kita memiliki dua 'a', dua 'B', dan dua 'C', namun posisi B dan C masih berselang-seling."
+      },
+      {
+        step: 4,
+        title: "Atur posisi simbol dengan CB → BC",
+        rule: "CB → BC",
+        tokens: [
+          { char: "a", changed: false },
+          { char: "a", changed: false },
+          { char: "B", changed: false },
+          { char: "B", changed: true },
+          { char: "C", changed: true },
+          { char: "C", changed: false }
+        ],
+        transition: "aaB[CB]C ⇒ aaB[BC]C = aaBBCC",
+        explanation: "Aturan peka konteks CB → BC menukar posisi C dan B yang berdekatan sehingga seluruh non-terminal B berkumpul di sebelah kiri dan seluruh C berkumpul di sebelah kanan."
+      },
+      {
+        step: 5,
+        title: "Ubah B pertama menjadi terminal dengan aB → ab",
+        rule: "aB → ab",
+        tokens: [
+          { char: "a", changed: false },
+          { char: "a", changed: false },
+          { char: "b", changed: true },
+          { char: "B", changed: false },
+          { char: "C", changed: false },
+          { char: "C", changed: false }
+        ],
+        transition: "a[aB]BCC ⇒ a[ab]BCC = aabBCC",
+        explanation: "Non-terminal B hanya boleh menjadi terminal 'b' jika berada tepat setelah 'a' (konteks kiri). Aturan aB → ab memastikan simbol 'b' selalu muncul setelah 'a'."
+      },
+      {
+        step: 6,
+        title: "Ubah B kedua dengan bB → bb",
+        rule: "bB → bb",
+        tokens: [
+          { char: "a", changed: false },
+          { char: "a", changed: false },
+          { char: "b", changed: false },
+          { char: "b", changed: true },
+          { char: "C", changed: false },
+          { char: "C", changed: false }
+        ],
+        transition: "aa[bB]CC ⇒ aa[bb]CC = aabbCC",
+        explanation: "Setelah ada terminal 'b' di sebelah kiri B, konteks bB terpenuhi. Aturan bB → bb mengganti B kedua menjadi 'b' sehingga seluruh blok 'b' selesai terbentuk."
+      },
+      {
+        step: 7,
+        title: "Terapkan bC → bc dan cC → cc hingga aabbcc",
+        rule: "bC → bc, lalu cC → cc",
+        tokens: [
+          { char: "a", changed: false },
+          { char: "a", changed: false },
+          { char: "b", changed: false },
+          { char: "b", changed: false },
+          { char: "c", changed: true },
+          { char: "c", changed: true }
+        ],
+        transition: "aab[bC]C ⇒ aabbcC ⇒ aabb[cC] = aabbcc",
+        explanation: "Aturan bC → bc mengubah C pertama menjadi 'c' (menghasilkan aabbcC), lalu aturan cC → cc mengubah C terakhir menjadi 'c'. Semua simbol kini terminal dan membentuk string valid aabbcc."
+      }
+    ];
+
+    let exampleIdx = 0;
+    const counterLabel = document.getElementById('step-counter-label');
+    const percentLabel = document.getElementById('step-percent-label');
+    const progressBar = document.getElementById('step-progress-bar');
+    const stepDots = document.getElementById('step-dots');
+    const stepBadge = document.getElementById('step-badge');
+    const stepTitle = document.getElementById('step-title');
+    const stepRule = document.getElementById('step-rule');
+    const stepStringDisplay = document.getElementById('step-string-display');
+    const stepTransitionHint = document.getElementById('step-transition-hint');
+    const stepExplanation = document.getElementById('step-explanation');
+    const prevStepBtn = document.getElementById('prev-step-btn');
+    const nextStepBtn = document.getElementById('next-step-btn');
+
+    function renderExampleStep() {
+      const s = exampleSteps[exampleIdx];
+      const pct = Math.round(((exampleIdx + 1) / exampleSteps.length) * 100);
+
+      counterLabel.textContent = `Step ${s.step} of ${exampleSteps.length}`;
+      percentLabel.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+
+      stepBadge.textContent = `Tahap ${s.step}`;
+      stepTitle.textContent = s.title;
+      stepRule.textContent = s.rule;
+      stepTransitionHint.textContent = s.transition;
+      stepExplanation.textContent = s.explanation;
+
+      stepStringDisplay.innerHTML = s.tokens.map(t => {
+        const cls = t.changed
+          ? 'px-gutter-sm py-gutter-xs rounded-md bg-primary-container text-on-primary-container border border-primary'
+          : 'px-gutter-sm py-gutter-xs rounded-md bg-surface-container-high text-on-surface border border-outline-variant';
+        return `<span class="${cls}">${t.char}</span>`;
+      }).join('');
+
+      stepDots.innerHTML = exampleSteps.map((item, idx) => {
+        const active = idx === exampleIdx;
+        const cls = active
+          ? 'px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-md'
+          : 'px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label text-label-md border border-outline-variant';
+        return `<button type="button" data-step-idx="${idx}" class="${cls}">Step ${item.step}</button>`;
+      }).join('');
+
+      stepDots.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          exampleIdx = Number(btn.getAttribute('data-step-idx'));
+          renderExampleStep();
+        });
+      });
+
+      prevStepBtn.disabled = exampleIdx === 0;
+      nextStepBtn.disabled = exampleIdx === exampleSteps.length - 1;
+    }
+
+    prevStepBtn.addEventListener('click', () => {
+      if (exampleIdx > 0) { exampleIdx--; renderExampleStep(); }
+    });
+    nextStepBtn.addEventListener('click', () => {
+      if (exampleIdx < exampleSteps.length - 1) { exampleIdx++; renderExampleStep(); }
+    });
+    renderExampleStep();
+
+    // =========================================================================
+    // 4. PAGE 3 — INTERACTIVE SIMULATOR
+    // =========================================================================
+    const RULES = [
+      { id: 'r1', lhs: 'S', rhs: 'aSBC', label: 'S → aSBC', desc: 'Rekursi: menambah pasangan a, B, C baru.' },
+      { id: 'r2', lhs: 'S', rhs: 'aBC', label: 'S → aBC', desc: 'Terminasi rekursi S menjadi pasangan terminal-variabel.' },
+      { id: 'r3', lhs: 'CB', rhs: 'BC', label: 'CB → BC', desc: 'Konteks swap: memindahkan B ke kiri C.' },
+      { id: 'r4', lhs: 'aB', rhs: 'ab', label: 'aB → ab', desc: 'Konteks kiri a mengubah B menjadi b.' },
+      { id: 'r5', lhs: 'bB', rhs: 'bb', label: 'bB → bb', desc: 'Konteks kiri b mengubah B menjadi b.' },
+      { id: 'r6', lhs: 'bC', rhs: 'bc', label: 'bC → bc', desc: 'Konteks kiri b mengubah C menjadi c.' },
+      { id: 'r7', lhs: 'cC', rhs: 'cc', label: 'cC → cc', desc: 'Konteks kiri c mengubah C menjadi c.' }
+    ];
+
+    let initialString = 'S';
+    let currentString = 'S';
+    let selectedRuleId = null;
+    let lastChangedRange = null;
+    let simHistory = [];
+    let autoRunTimer = null;
+
+    const initialInput = document.getElementById('initial-string-input');
+    const setStartBtn = document.getElementById('set-start-btn');
+    const rulesListEl = document.getElementById('rules-list');
+    const currentStringEl = document.getElementById('sim-current-string');
+    const selectedRulePreview = document.getElementById('sim-selected-rule-preview');
+    const explanationText = document.getElementById('sim-explanation-text');
+    const stepBadgeEl = document.getElementById('sim-step-badge');
+    const applyRuleBtn = document.getElementById('apply-rule-btn');
+    const autoRunBtn = document.getElementById('auto-run-btn');
+    const resetSimBtn = document.getElementById('reset-sim-btn');
+    const statusBadge = document.getElementById('sim-language-status');
+    const resInitialEl = document.getElementById('res-initial-string');
+    const resFinalEl = document.getElementById('res-final-string');
+    const historyTbody = document.getElementById('history-tbody');
+
+    function isValidAnBnCn(str) {
+      return /^(a+)(b+)(c+)$/.test(str) &&
+        str.match(/^a+/)[0].length === str.match(/b+/)[0].length &&
+        str.match(/b+/)[0].length === str.match(/c+$/)[0].length;
+    }
+
+    function hasNonTerminals(str) {
+      return /[SBC]/.test(str);
+    }
+
+    function applyRuleToString(str, rule) {
+      const idx = str.indexOf(rule.lhs);
+      if (idx === -1) return null;
+      const nextStr = str.slice(0, idx) + rule.rhs + str.slice(idx + rule.lhs.length);
+      return { nextStr, range: [idx, idx + rule.rhs.length] };
+    }
+
+    function renderSimulator() {
+      stepBadgeEl.textContent = `Langkah: ${simHistory.length}`;
+      resInitialEl.textContent = initialString;
+      resFinalEl.textContent = currentString;
+
+      currentStringEl.innerHTML = currentString.split('').map((ch, idx) => {
+        const isChanged = lastChangedRange && idx >= lastChangedRange[0] && idx < lastChangedRange[1];
+        const isNonTerm = /[SBC]/.test(ch);
+        let cls = 'px-gutter-sm py-gutter-xs rounded-md border ';
+        if (isChanged) cls += 'bg-primary-container text-on-primary-container border-primary animate-symbol-pop';
+        else if (isNonTerm) cls += 'bg-surface-container-high text-primary border-outline-variant';
+        else cls += 'bg-surface-container-high text-success border-outline-variant';
+        return `<span class="${cls}">${ch}</span>`;
+      }).join('');
+
+      rulesListEl.innerHTML = RULES.map(rule => {
+        const applicable = currentString.includes(rule.lhs);
+        const isSelected = selectedRuleId === rule.id && applicable;
+        let btnCls = 'w-full text-left rounded-md p-gutter-sm border transition-colors duration-state-change flex items-center justify-between gap-gutter-sm ';
+        if (!applicable) btnCls += 'bg-surface-container-low border-outline-variant cursor-not-allowed';
+        else if (isSelected) btnCls += 'bg-primary-container/30 border-primary cursor-pointer';
+        else btnCls += 'bg-surface-container-high border-outline-variant hover:border-primary cursor-pointer';
+
+        const titleCls = applicable ? 'font-mono text-mono-md text-on-surface font-bold' : 'font-mono text-mono-md text-on-surface-variant font-bold';
+        const badge = applicable
+          ? `<span class="font-label text-label-sm px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container shrink-0">Valid</span>`
+          : `<span class="font-label text-label-sm px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant shrink-0">Tidak cocok</span>`;
+
+        return `
+          <button type="button" data-rule-id="${rule.id}" ${applicable ? '' : 'disabled'} class="${btnCls}">
+            <div class="flex flex-col">
+              <span class="${titleCls}">${rule.label}</span>
+              <span class="font-body text-body-md text-on-surface-variant">${rule.desc}</span>
+            </div>
+            ${badge}
+          </button>
+        `;
+      }).join('');
+
+      rulesListEl.querySelectorAll('button[data-rule-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedRuleId = btn.getAttribute('data-rule-id');
+          const rule = RULES.find(r => r.id === selectedRuleId);
+          if (rule) selectedRulePreview.textContent = `Aturan dipilih: ${rule.label} (siap diterapkan)`;
+          renderSimulator();
+        });
+      });
+
+      const activeRule = RULES.find(r => r.id === selectedRuleId);
+      applyRuleBtn.disabled = !(activeRule && currentString.includes(activeRule.lhs));
+
+      if (!hasNonTerminals(currentString)) {
+        if (isValidAnBnCn(currentString)) {
+          statusBadge.className = 'inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md';
+          statusBadge.textContent = `Diterima: "${currentString}" ∈ L = {aⁿbⁿcⁿ | n ≥ 1}`;
+        } else {
+          statusBadge.className = 'inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-error-container text-on-error-container font-label text-label-md';
+          statusBadge.textContent = `Ditolak: "${currentString}" ∉ L = {aⁿbⁿcⁿ | n ≥ 1}`;
+        }
+      } else {
+        statusBadge.className = 'inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md';
+        statusBadge.textContent = 'Dalam Proses (Masih terdapat non-terminal)';
+      }
+
+      if (simHistory.length === 0) {
+        historyTbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant text-center">
+              Belum ada aturan yang diterapkan. Klik salah satu Production Rule lalu tekan Apply Rule.
+            </td>
+          </tr>
+        `;
+      } else {
+        historyTbody.innerHTML = simHistory.map((h, i) => `
+          <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+            <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">${i + 1}</td>
+            <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-primary font-bold">${h.rule}</td>
+            <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface">${h.result}</td>
+            <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">${h.desc}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function executeRule(rule) {
+      const res = applyRuleToString(currentString, rule);
+      if (!res) {
+        explanationText.textContent = `Aturan ${rule.label} tidak dapat diterapkan karena pola "${rule.lhs}" tidak ditemukan pada "${currentString}".`;
+        return false;
+      }
+      currentString = res.nextStr;
+      lastChangedRange = res.range;
+      simHistory.push({ rule: rule.label, result: currentString, desc: rule.desc });
+      explanationText.textContent = `Aturan ${rule.label} berhasil diterapkan. ${rule.desc}`;
+      if (!currentString.includes(rule.lhs)) {
+        selectedRuleId = null;
+        selectedRulePreview.textContent = 'Pilih aturan berikutnya di panel kiri';
+      }
+      renderSimulator();
+      return true;
+    }
+
+    applyRuleBtn.addEventListener('click', () => {
+      const rule = RULES.find(r => r.id === selectedRuleId);
+      if (rule) executeRule(rule);
+    });
+
+    function resetSimulation(newStart) {
+      if (autoRunTimer) {
+        clearInterval(autoRunTimer);
+        autoRunTimer = null;
+        autoRunBtn.disabled = false;
+      }
+      initialString = newStart || 'S';
+      currentString = initialString;
+      selectedRuleId = null;
+      lastChangedRange = null;
+      simHistory = [];
+      selectedRulePreview.textContent = 'Pilih aturan di panel kiri untuk diterapkan';
+      explanationText.textContent = `Simulasi dimulai dari "${initialString}". Pilih aturan yang cocok pada panel Production Rules.`;
+      renderSimulator();
+    }
+
+    resetSimBtn.addEventListener('click', () => resetSimulation(initialString));
+    setStartBtn.addEventListener('click', () => {
+      const val = initialInput.value.trim();
+      if (val) resetSimulation(val);
+    });
+
+    autoRunBtn.addEventListener('click', () => {
+      resetSimulation('S');
+      autoRunBtn.disabled = true;
+      const sequence = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'];
+      let idx = 0;
+      autoRunTimer = setInterval(() => {
+        if (idx >= sequence.length) {
+          clearInterval(autoRunTimer);
+          autoRunTimer = null;
+          autoRunBtn.disabled = false;
+          selectedRulePreview.textContent = 'Auto Run selesai: string "aabbcc" berhasil diturunkan.';
+          return;
+        }
+        const rule = RULES.find(r => r.id === sequence[idx]);
+        selectedRuleId = rule.id;
+        executeRule(rule);
+        idx++;
+      }, 600);
+    });
+
+    renderSimulator();
+
+    // =========================================================================
+    // 5. PAGE 4 — QUIZ
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        category: "Pengertian CSG",
+        difficulty: "Easy",
+        question: "Dalam Hierarki Chomsky, Context Sensitive Grammar (CSG) menempati tingkatan tipe ke berapa?",
+        options: ["Type 0 (Unrestricted)", "Type 1 (Context Sensitive)", "Type 2 (Context Free)", "Type 3 (Regular)"],
+        correct: 1,
+        explanation: "Context Sensitive Grammar berada pada Type 1 dalam Hierarki Chomsky, berada di atas CFG (Type 2) dan di bawah Unrestricted Grammar (Type 0)."
+      },
+      {
+        category: "Bentuk Formal Grammar",
+        difficulty: "Easy",
+        question: "Pada definisi formal G = (V, Σ, P, S), simbol Σ (sigma) merepresentasikan himpunan apa?",
+        options: ["Simbol non-terminal", "Simbol awal (start symbol)", "Simbol terminal (alfabet output)", "Aturan produksi"],
+        correct: 2,
+        explanation: "Σ adalah himpunan berhingga simbol terminal yang membentuk string akhir bahasa, sedangkan V adalah himpunan non-terminal."
+      },
+      {
+        category: "Non-Contracting Production",
+        difficulty: "Easy",
+        question: "Apa arti dari sifat 'non-contracting' pada aturan produksi α → β dalam Context Sensitive Grammar?",
+        options: [
+          "Panjang string sisi kanan selalu lebih pendek dari sisi kiri (|α| > |β|)",
+          "Panjang string sisi kanan selalu lebih besar atau sama dengan sisi kiri (|α| ≤ |β|)",
+          "Sisi kiri hanya boleh berisi satu simbol terminal",
+          "Produksi hanya boleh menghasilkan string kosong ε"
+        ],
+        correct: 1,
+        explanation: "Sifat non-contracting berarti |α| ≤ |β|, sehingga panjang string hasil derivasi tidak pernah menyusut."
+      },
+      {
+        category: "Perbedaan Grammar",
+        difficulty: "Medium",
+        question: "Manakah perbedaan utama antara aturan produksi Context-Free Grammar (CFG) dan Context Sensitive Grammar (CSG)?",
+        options: [
+          "CFG boleh memiliki lebih dari satu simbol di sisi kiri, sedangkan CSG tidak",
+          "CSG memungkinkan penggantian non-terminal bergantung pada konteks simbol di kiri dan kanannya (αAβ → αγβ)",
+          "CFG hanya menghasilkan bahasa terbatas, sedangkan CSG selalu menghasilkan bahasa reguler",
+          "CSG tidak menggunakan simbol non-terminal sama sekali"
+        ],
+        correct: 1,
+        explanation: "Pada CFG, sisi kiri selalu satu non-terminal (A → γ) tanpa konteks. Pada CSG, penggantian A bergantung pada konteks α dan β (αAβ → αγβ)."
+      },
+      {
+        category: "Linear Bounded Automata",
+        difficulty: "Easy",
+        question: "Model automata manakah yang secara ekuivalen mengenali bahasa yang dihasilkan oleh Context Sensitive Grammar?",
+        options: ["Deterministic Finite Automata (DFA)", "Pushdown Automata (PDA)", "Linear Bounded Automata (LBA)", "Mealy Machine"],
+        correct: 2,
+        explanation: "Linear Bounded Automata (LBA) adalah mesin pengenal tepat untuk bahasa Type 1 (Context Sensitive Languages)."
+      },
+      {
+        category: "Karakteristik LBA",
+        difficulty: "Medium",
+        question: "Bagaimana Linear Bounded Automata (LBA) mengelola memori pitanya saat memproses input sepanjang n?",
+        options: [
+          "Menggunakan pita tak hingga di kedua arah",
+          "Hanya membaca input satu arah tanpa memori tambahan",
+          "Menggunakan ruang pita yang dibatasi secara linear terhadap panjang input n",
+          "Hanya menggunakan struktur data stack LIFO"
+        ],
+        correct: 2,
+        explanation: "Berbeda dengan Mesin Turing standar yang pitanya tak hingga, LBA membatasi panjang pita secara linear (O(n)) antara penanda batas kiri dan kanan."
+      },
+      {
+        category: "Identifikasi Grammar",
+        difficulty: "Medium",
+        question: "Diberikan aturan produksi: S → aSBC, CB → BC, aB → ab. Mengapa aturan CB → BC tidak valid dalam Context-Free Grammar?",
+        options: [
+          "Karena sisi kirinya mengandung dua simbol non-terminal (CB), bukan satu non-terminal tunggal",
+          "Karena sisi kanannya lebih pendek dari sisi kiri",
+          "Karena mengandung simbol huruf besar",
+          "Karena tidak menghasilkan simbol terminal"
+        ],
+        correct: 0,
+        explanation: "CFG mewajibkan sisi kiri setiap aturan produksi hanya terdiri dari tepat satu simbol non-terminal. Aturan CB → BC memiliki panjang 2 di sisi kiri."
+      },
+      {
+        category: "Analisis Bahasa L = {aⁿbⁿcⁿ | n ≥ 1}",
+        difficulty: "Medium",
+        question: "Mengapa bahasa L = {aⁿbⁿcⁿ | n ≥ 1} tidak dapat dikenali oleh Pushdown Automata (PDA) maupun CFG?",
+        options: [
+          "Karena stringnya terlalu panjang untuk dibaca",
+          "Karena PDA hanya memiliki satu stack yang dapat mencocokkan dua bagian (seperti aⁿbⁿ), bukan tiga bagian sekaligus",
+          "Karena L = {aⁿbⁿcⁿ} termasuk bahasa reguler",
+          "Karena PDA tidak dapat membaca huruf 'c'"
+        ],
+        correct: 1,
+        explanation: "Satu stack pada PDA hanya cukup untuk membandingkan dua hitungan (misal aⁿbⁿ). Untuk mencocokkan tiga jumlah yang sama (a, b, dan c), diperlukan kekuatan CSG / LBA."
+      },
+      {
+        category: "Derivasi String",
+        difficulty: "Medium",
+        question: "Jika saat ini string derivasi adalah 'aaBCBC', aturan manakah yang digunakan untuk menukar posisi C dan B agar B berkumpul di kiri?",
+        options: ["S → aBC", "aB → ab", "CB → BC", "bC → bc"],
+        correct: 2,
+        explanation: "Pada 'aaB[CB]C', pola CB ditemukan. Menerapkan CB → BC menghasilkan 'aaBBCC'."
+      },
+      {
+        category: "Penerapan Production Rule",
+        difficulty: "Hard",
+        question: "Pada string 'aabBCC', mengapa aturan 'bC → bc' BELUM bisa diterapkan secara langsung pada langkah berikutnya?",
+        options: [
+          "Karena aturan bC → bc hanya berlaku di awal string",
+          "Karena pola 'bC' tidak muncul bersebelahan pada string 'aabBCC' (masih terhalang oleh B)",
+          "Karena simbol B harus dihapus terlebih dahulu",
+          "Karena aabBCC sudah merupakan string terminal"
+        ],
+        correct: 1,
+        explanation: "Aturan produksi CSG memerlukan kecocokan konteks persis pada string. Pada 'aabBCC', setelah 'b' adalah 'B', bukan 'C'. Kita harus menerapkan bB → bb terlebih dahulu menjadi 'aabbCC'."
+      },
+      {
+        category: "Hubungan LBA & CSG",
+        difficulty: "Hard",
+        question: "Mengapa batasan pita linear pada LBA berkaitan erat dengan sifat non-contracting pada CSG?",
+        options: [
+          "Karena setiap langkah derivasi CSG tidak pernah menyusutkan panjang string, sehingga panjang string perantara tidak melebihi panjang string akhir n",
+          "Karena LBA menghapus simbol yang tidak perlu agar pita mengecil",
+          "Karena CSG hanya boleh memiliki maksimal 3 aturan produksi",
+          "Karena LBA selalu berhenti dalam 1 langkah"
+        ],
+        correct: 0,
+        explanation: "Dalam CSG (|α| ≤ |β|), string perantara pada derivasi suatu kata sepanjang n tidak pernah lebih panjang dari n. Ini membuat LBA cukup menggunakan pita sepanjang n untuk menyimulasikan derivasi."
+      },
+      {
+        category: "Derivasi Lengkap",
+        difficulty: "Hard",
+        question: "Manakah urutan aturan produksi yang tepat untuk menurunkan string 'abc' (n = 1) dari simbol awal S?",
+        options: [
+          "S → aSBC → aBC → abC → abc",
+          "S → aBC → aB → ab → abc",
+          "S → aBC (menjadi aBC) → aB → ab (menjadi abC) → bC → bc (menjadi abc)",
+          "S → aBC → CB → BC → abc"
+        ],
+        correct: 2,
+        explanation: "Dari S, terapkan S → aBC menjadi 'aBC'. Lalu aB → ab mengubahnya menjadi 'abC'. Terakhir bC → bc menghasilkan terminal 'abc'."
+      }
+    ];
+
+    let currentQ = 0;
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+
+    const activeView = document.getElementById('quiz-active-view');
+    const resultView = document.getElementById('quiz-result-view');
+    const quizProgressText = document.getElementById('quiz-progress-text');
+    const quizAnsweredText = document.getElementById('quiz-answered-text');
+    const quizProgressBar = document.getElementById('quiz-progress-bar');
+    const categoryEl = document.getElementById('quiz-category');
+    const difficultyEl = document.getElementById('quiz-difficulty');
+    const questionTextEl = document.getElementById('quiz-question-text');
+    const optionsEl = document.getElementById('quiz-options');
+    const quizPrevBtn = document.getElementById('quiz-prev-btn');
+    const quizNextBtn = document.getElementById('quiz-next-btn');
+    const quizNextLabel = document.getElementById('quiz-next-label');
+    const retakeBtn = document.getElementById('retake-quiz-btn');
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentQ];
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      const pct = Math.round(((currentQ + 1) / QUESTIONS.length) * 100);
+
+      quizProgressText.textContent = `Question ${currentQ + 1} of ${QUESTIONS.length}`;
+      quizAnsweredText.textContent = `${answeredCount} / ${QUESTIONS.length} Dijawab`;
+      quizProgressBar.style.width = `${pct}%`;
+
+      categoryEl.textContent = q.category;
+      difficultyEl.textContent = q.difficulty;
+      if (q.difficulty === 'Easy') {
+        difficultyEl.className = 'inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md';
+      } else if (q.difficulty === 'Medium') {
+        difficultyEl.className = 'inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md';
+      } else {
+        difficultyEl.className = 'inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-md';
+      }
+
+      questionTextEl.textContent = q.question;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      optionsEl.innerHTML = q.options.map((opt, idx) => {
+        const selected = userAnswers[currentQ] === idx;
+        const cls = selected
+          ? 'w-full text-left p-gutter-md rounded-md border-2 border-primary bg-primary-container/25 flex items-center gap-gutter-md transition-colors duration-state-change'
+          : 'w-full text-left p-gutter-md rounded-md border border-outline-variant bg-surface-container-low hover:bg-surface-container-high hover:border-primary flex items-center gap-gutter-md transition-colors duration-state-change';
+        const badgeCls = selected
+          ? 'w-8 h-8 rounded-sm bg-primary text-on-primary font-label text-label-lg flex items-center justify-center shrink-0'
+          : 'w-8 h-8 rounded-sm bg-surface-container-high text-on-surface-variant font-label text-label-lg flex items-center justify-center shrink-0';
+
+        return `
+          <button type="button" data-opt-idx="${idx}" class="${cls}">
+            <span class="${badgeCls}">${letters[idx]}</span>
+            <span class="font-body text-body-md text-on-surface">${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      optionsEl.querySelectorAll('button[data-opt-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          userAnswers[currentQ] = Number(btn.getAttribute('data-opt-idx'));
+          renderQuestion();
+        });
+      });
+
+      quizPrevBtn.disabled = currentQ === 0;
+      quizNextLabel.textContent = currentQ === QUESTIONS.length - 1 ? 'Finish Quiz' : 'Next';
+    }
+
+    function showQuizResults() {
+      let correctCount = 0;
+      QUESTIONS.forEach((q, idx) => {
+        if (userAnswers[idx] === q.correct) correctCount++;
+      });
+      const wrongCount = QUESTIONS.length - correctCount;
+      const pct = Math.round((correctCount / QUESTIONS.length) * 100);
+
+      document.getElementById('res-score').textContent = `${correctCount} / ${QUESTIONS.length}`;
+      document.getElementById('res-percent').textContent = `${pct}%`;
+      document.getElementById('res-correct').textContent = String(correctCount);
+      document.getElementById('res-wrong').textContent = String(wrongCount);
+
+      const reviewList = document.getElementById('quiz-review-list');
+      reviewList.innerHTML = QUESTIONS.map((q, idx) => {
+        const userAns = userAnswers[idx];
+        const isCorrect = userAns === q.correct;
+        const statusPill = isCorrect
+          ? `<span class="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md">Benar</span>`
+          : `<span class="px-gutter-sm py-gutter-xs rounded-full bg-error-container text-on-error-container font-label text-label-md">Salah</span>`;
+
+        return `
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-variant">Soal ${idx + 1} • ${q.category} (${q.difficulty})</span>
+              ${statusPill}
+            </div>
+            <h4 class="font-title text-title-md text-on-surface">${q.question}</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm font-body text-body-md">
+              <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm">
+                <span class="font-label text-label-md text-on-surface-variant block">Jawaban Anda:</span>
+                <span class="${isCorrect ? 'text-success' : 'text-error'}">${userAns !== null ? q.options[userAns] : 'Tidak dijawab'}</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm">
+                <span class="font-label text-label-md text-on-surface-variant block">Jawaban Benar:</span>
+                <span class="text-success">${q.options[q.correct]}</span>
+              </div>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm">
+              <strong class="text-on-surface">Pembahasan:</strong> ${q.explanation}
+            </p>
+          </article>
+        `;
+      }).join('');
+
+      activeView.classList.add('hidden');
+      resultView.classList.remove('hidden');
+      resultView.classList.add('flex');
+    }
+
+    quizPrevBtn.addEventListener('click', () => {
+      if (currentQ > 0) { currentQ--; renderQuestion(); }
+    });
+
+    quizNextBtn.addEventListener('click', () => {
+      if (currentQ < QUESTIONS.length - 1) {
+        currentQ++;
+        renderQuestion();
+      } else {
+        showQuizResults();
+      }
+    });
+
+    retakeBtn.addEventListener('click', () => {
+      currentQ = 0;
+      userAnswers = new Array(QUESTIONS.length).fill(null);
+      resultView.classList.add('hidden');
+      resultView.classList.remove('flex');
+      activeView.classList.remove('hidden');
+      renderQuestion();
+    });
+
+    renderQuestion();
+
+    // Initialize from hash if present
+    const initialHash = window.location.hash.replace('#', '');
+    if (PAGES.includes(initialHash)) {
+      switchPage(initialHash, false);
+    }
+  </script>
+
+
+</body></html>
